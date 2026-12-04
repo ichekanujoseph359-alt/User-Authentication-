@@ -13,11 +13,10 @@ fullName: Joi.string().trim().max(100).min(3).required().messages({
       "string.empty": "Email cannot be empty",
       "string.email": "Email must be a valid email format"
     }),
-    password: Joi.string().max(8).min(8).required().messages({
+    password: Joi.string().min(8).required().messages({
         "any.required":"Password is required",
         "any.empty":"Password cannot be empty",
-        "string.max":"Password must be at least 8 characters",
-        "string.min":"Password must be 8 character long"
+        "string.min":"Password must be at least 8 characters long"
     }),
     confirmPassword: Joi.string().valid(Joi.ref('password')).required().messages({
     "any.required":"Confirm password is required",
@@ -69,10 +68,9 @@ const loginValidation = (req,res,next)=>{
     "string.empty": "Email cannot be empty",
     "string.email": "Email must be a valid email format"
     }), 
-    password: Joi.string().max(8).min(8).required().messages({
+    password: Joi.string().min(8).required().messages({
     "any.required":"Password is required",
     "any.empty":"Password cannot be empty",
-    "string.max":"Password must be at least 8 characters",
      "string.min":"Password must be 8 character long"
     }) 
     })
@@ -150,7 +148,7 @@ const resetPassValidation = (req,res,next)=>{
 
 const changePassValidation = async (req,res)=> {
   const Schema = Joi.object({
-    oldPassword:Joi.string().trim().max(8).min(8).required().messages({
+    oldPassword:Joi.string().trim().min(8).required().messages({
      "any.required":"Old password is required",
     "string.empty":"Old password cannot be empty",
     "string.min":"Old password must be at least 8 characters"

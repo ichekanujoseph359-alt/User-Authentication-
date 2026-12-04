@@ -4,7 +4,7 @@ const sendEmail = require('../utils/email')
 const bcrypt = require('bcrypt')
 const otp_generator = require('otp-generator')
 const jwt = require('jsonwebtoken')
-const {signupTemplate} = require('../utils/emailTemplates')
+const {signupTemplate} = require('../utils/emailTemplate')
 const fs = require('fs')
 
 exports.register = async (req,res)=> {
@@ -12,7 +12,7 @@ exports.register = async (req,res)=> {
         const {fullName,email,password,confirmPassword} = req.body
         
 
-        const user = await userModel.findOne(email)
+        const user = await userModel.findOne({email})
 
         if(user){
             return res.status(400).json({
@@ -20,20 +20,21 @@ exports.register = async (req,res)=> {
             })
         }
 
-        const salt = await bcrypt.genSalt(10)
-        const hashPass = await bcrypt.hash(password, salt)
-
-        if(hashPass !== confirmPassword){
+        if(password !== confirmPassword){
             return res.status(400).json({
                 message: 'Password is not the same as confirmPassword'
             })
         }
 
+        const salt = await bcrypt.genSalt(10)
+        const hashPass = await bcrypt.hash(password, salt)
+
+
         const otp = otp_generator.generate(6, {lowerCaseAlphabets: false, upperCaseAlphabets:false, specialChars:false})
 
         const otpExpires = new Date(Date.now() + 5 * 60 * 1000)
 
-        const newUser = await userModel.create({fullName, email, password:hashPass, confirmPassword,otp,otpExpires})
+        const newUser = await userModel.create({fullName, email, password:hashPass, otp,otpExpires})
 
         const content = {
             name:newUser.fullName,
@@ -59,7 +60,7 @@ exports.emailVerification = async (req,res)=> {
     try{
     const {email,otp} = req.body
 
-    const user = await userModel.findOne(email)
+    const user = await userModel.findOne({email})
 
     if(user){
         return res.status(400).json({
@@ -95,7 +96,7 @@ exports.Login = async (req,res)=> {
    try{
    const {email,password} = req.body
 
-   const user = await userModel.findOne(email)
+   const user = await userModel.findOne({email})
 
    if(!user){
     return res.status(404).json({
@@ -132,7 +133,7 @@ exports.Login = async (req,res)=> {
 exports.forgotPassword = async (req,res)=> {
   try{
   const {email} = req.body
-  const user = await userModel.findOne(email)
+  const user = await userModel.findOne({email})
 
   if(!user){
     return res.status(404).json({
@@ -170,7 +171,7 @@ exports.forgotPassword = async (req,res)=> {
 exports.resetPassword = async (req,res)=> {
     try{
     const {email,otp,newPassword,confirmPassword} = req.body
-    const user = await userModel.findOne(email)
+    const user = await userModel.findOne({email})
 
     if(!user){
         return res.status(404).json({
