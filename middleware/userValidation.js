@@ -2,10 +2,11 @@ const Joi = require('joi')
 
 const userValidation = (req, res, next) => {
 const schema = Joi.object({
-fullName: Joi.string().trim().pattern(new RegExp('^[A-Za-z]{3,}$')).required().messages({
+fullName: Joi.string().trim().max(100).min(3).required().messages({
       "any.required": "FullName is required.",
       "string.empty": "FullName cannot be empty",
-      "string.pattern.base": "FullName must be letters only, and must be at least 3 characters."
+      "string.max": "FullName must not exceed 100 characters",
+      "string.min": "FullName must be at least 3 character"
     }),
     email: Joi.string().email().trim().required().messages({
       "any.required": "Email is required",
@@ -177,11 +178,33 @@ const changePassValidation = async (req,res)=> {
   next();
 }
 
+const updateValidation = (req, res, next) => {
+const schema = Joi.object({
+fullName: Joi.string().trim().max(100).min(3).required().messages({
+      "any.required": "FullName is required.",
+      "string.empty": "FullName cannot be empty",
+      "string.max": "FullName must not exceed 100 characters",
+      "string.min": "FullName must be at least 3 character"
+    })
+})
+
+const { error } = schema.validate(req.body);
+  
+  if (error) {
+   return res.status(400).json({
+      message: error.details[0].message
+    })
+  }
+
+  next()
+};
+
 module.exports={
     userValidation,
     verifyValidation,
     loginValidation,
     forgotPassValidation,
     resetPassValidation,
-    changePassValidation
+    changePassValidation,
+    updateValidation
 }

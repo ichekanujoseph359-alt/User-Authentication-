@@ -1,6 +1,6 @@
 const router = require('express').Router()
 const {register,emailVerification,Login,forgotPassword,resetPassword,changePassword,getAuthenticatedUser,addProfilePicture,updateUserProfile} = require('../controller/user')
-const {userValidation,verifyValidation,loginValidation,forgotPassValidation,resetPassValidation,changePassValidation} = require('../middleware/userValidation')
+const {userValidation,verifyValidation,loginValidation,forgotPassValidation,resetPassValidation,changePassValidation,updateValidation} = require('../middleware/userValidation')
 const {authentication} = require('../middleware/authorization')
 const {upload} = require('../middleware/multer')
 
@@ -12,7 +12,7 @@ router.post('/auth/reset-password',resetPassValidation, resetPassword)
 router.post('/auth/change-password',changePassValidation, changePassword)
 router.get('/user/profile',authentication, getAuthenticatedUser)
 router.patch('/user/profile-picture',authentication,upload.single('profilePicture'), addProfilePicture)
-router.patch('/user/update-profile',authentication, updateUserProfile)
+router.patch('/user/update-profile',authentication,updateValidation, updateUserProfile)
 
 
 module.exports = router
